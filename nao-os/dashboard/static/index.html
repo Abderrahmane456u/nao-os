@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>NAO-OS Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">N</div>
+    <div><div class="logo-name">NAO-OS</div><div class="logo-sub">Decision System</div></div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">NAVIGATION</div>
+    <button class="nav-item active" onclick="showTab('dashboard')"><span class="nav-icon">◈</span>Dashboard</button>
+    <button class="nav-item" onclick="showTab('decide')"><span class="nav-icon">⚡</span>Décider</button>
+    <button class="nav-item" onclick="showTab('history')"><span class="nav-icon">◷</span>Historique</button>
+    <button class="nav-item" onclick="showTab('feedback')"><span class="nav-icon">✎</span>Feedback</button>
+    <button class="nav-item" onclick="showTab('metrics')"><span class="nav-icon">◉</span>Métriques</button>
+    <button class="nav-item" id="admin-nav" onclick="showTab('admin')" style="display:none"><span class="nav-icon">👥</span>Utilisateurs</button>
+  </div>
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="user-avatar" id="user-avatar">?</div>
+      <div><div class="user-name" id="user-name">...</div><div class="user-role" id="user-role">...</div></div>
+    </div>
+    <div id="mode-badge" class="mode-badge stub">LOCAL ENGINE</div>
+    <button class="logout-btn" onclick="logout()">Déconnexion</button>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+  <header class="topbar">
+    <div>
+      <div class="page-title" id="page-title">Dashboard</div>
+      <div class="breadcrumb">NAO-OS › <span id="bc">Overview</span></div>
+    </div>
+    <div class="topbar-right">
+      <div class="status-dot"></div>
+      <span class="status-text" id="status-text">Connecté</span>
+      <button class="btn-refresh" onclick="loadAll()">↺ Refresh</button>
+    </div>
+  </header>
+
+  <!-- TAB: DASHBOARD -->
+  <section class="tab active" id="tab-dashboard">
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon blue">◈</div><div><div class="stat-value" id="s-total">—</div><div class="stat-label">Décisions totales</div></div></div>
+      <div class="stat-card"><div class="stat-icon green">✅</div><div><div class="stat-value" id="s-auto">—</div><div class="stat-label">AUTO exécutées</div></div></div>
+      <div class="stat-card"><div class="stat-icon yellow">🔍</div><div><div class="stat-value" id="s-review">—</div><div class="stat-label">En REVIEW</div></div></div>
+      <div class="stat-card"><div class="stat-icon green">✓</div><div><div class="stat-value" id="s-accuracy">—</div><div class="stat-label">Accuracy</div></div></div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">Pipeline NAO-OS</div><div class="card-sub">Flux de traitement</div></div></div>
+        <div class="pipeline" id="pipeline">
+          <div class="pipe-step" id="p-input"><div class="pipe-icon">📥</div><div class="pipe-label">INPUT</div></div>
+          <div class="pipe-arrow">↓</div>
+          <div class="pipe-step" id="p-brain"><div class="pipe-icon">🧠</div><div class="pipe-label">NAO Clone</div><div class="pipe-sub" id="p-model">Gemini AI</div></div>
+          <div class="pipe-arrow">↓</div>
+          <div class="pipe-step" id="p-router"><div class="pipe-icon">🔀</div><div class="pipe-label">Router</div><div class="pipe-sub">AUTO / REVIEW / ESCALATE</div></div>
+          <div class="pipe-arrow">↓</div>
+          <div class="pipe-step" id="p-exec"><div class="pipe-icon">⚡</div><div class="pipe-label">Execution</div></div>
+          <div class="pipe-arrow">↓</div>
+          <div class="pipe-step" id="p-memory"><div class="pipe-icon">💾</div><div class="pipe-label">Memory</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">Distribution Routes</div></div></div>
+        <div class="route-bars" style="margin-bottom:20px">
+          <div class="route-bar-row"><span class="route-label green">AUTO</span><div class="bar-track"><div class="bar-fill green" id="bar-auto" style="width:0%"></div></div><span class="bar-pct" id="pct-auto">0%</span></div>
+          <div class="route-bar-row"><span class="route-label yellow">REVIEW</span><div class="bar-track"><div class="bar-fill yellow" id="bar-review" style="width:0%"></div></div><span class="bar-pct" id="pct-review">0%</span></div>
+          <div class="route-bar-row"><span class="route-label red">ESCALATE</span><div class="bar-track"><div class="bar-fill red" id="bar-esc" style="width:0%"></div></div><span class="bar-pct" id="pct-esc">0%</span></div>
+        </div>
+        <div class="card-divider"></div>
+        <div class="card-header" style="margin-top:16px;margin-bottom:12px"><div class="card-title">État Système</div></div>
+        <div id="state-list"><div class="loading">Chargement...</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Décisions Récentes</div></div>
+      <div id="recent-list"><div class="loading">Chargement...</div></div>
+    </div>
+  </section>
+
+  <!-- TAB: DECIDE -->
+  <section class="tab" id="tab-decide">
+    <div class="decide-layout">
+      <div class="card">
+        <div class="card-header"><div><div class="card-title">⚡ Poser une Question</div><div class="card-sub">NAO analyse et décide</div></div></div>
+        <textarea id="decide-input" class="decide-textarea" rows="4" placeholder="Ex: Doit-on signer le contrat avec le client X pour 15 000€ ?"></textarea>
+        <button class="btn-primary" id="decide-btn" onclick="submitDecision()">⚡ Analyser avec NAO</button>
+        <div class="chips">
+          <span class="chip-label">Exemples :</span>
+          <button class="chip" onclick="setEx(this)">Signer contrat 15 000€ ?</button>
+          <button class="chip" onclick="setEx(this)">Recruter ce candidat ?</button>
+          <button class="chip" onclick="setEx(this)">Renouveler fournisseur ?</button>
+          <button class="chip" onclick="setEx(this)">Investir 80 000€ ?</button>
+          <button class="chip" onclick="setEx(this)">Résilier le contrat ?</button>
+          <button class="chip" onclick="setEx(this)">Lancer le produit ?</button>
+        </div>
+      </div>
+      <div class="card" id="result-card" style="display:none">
+        <div class="card-header">
+          <div><div class="card-title">Résultat NAO</div></div>
+          <div class="route-tag" id="res-route">—</div>
+        </div>
+        <div class="conf-row">
+          <div class="conf-label">Confiance</div>
+          <div class="conf-track"><div class="conf-fill" id="conf-bar"></div></div>
+          <div class="conf-val" id="conf-val">0%</div>
+        </div>
+        <div class="res-grid">
+          <div class="rf"><div class="rf-label">Risque</div><div class="rf-value" id="res-risk">—</div></div>
+          <div class="rf"><div class="rf-label">Statut</div><div class="rf-value" id="res-status">—</div></div>
+        </div>
+        <div class="rf"><div class="rf-label">Décision</div><div class="rf-value" id="res-decision">—</div></div>
+        <div class="rf" style="margin-top:12px"><div class="rf-label">Raisonnement</div><div class="rf-value reasoning" id="res-reasoning">—</div></div>
+        <div class="res-actions">
+          <button class="btn-success" onclick="quickFeedback(false)">✓ Valider</button>
+          <button class="btn-danger" onclick="quickFeedback(true)">✗ Corriger</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB: HISTORY -->
+  <section class="tab" id="tab-history">
+    <div class="card">
+      <div class="card-header">
+        <div><div class="card-title">Historique des Décisions</div></div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input class="search-box" type="text" id="hist-search" placeholder="Rechercher..." oninput="filterHistory()"/>
+          <select class="filter-select" id="hist-filter" onchange="filterHistory()">
+            <option value="">Toutes les routes</option>
+            <option value="AUTO">AUTO</option>
+            <option value="REVIEW">REVIEW</option>
+            <option value="ESCALATE">ESCALATE</option>
+          </select>
+        </div>
+      </div>
+      <div id="history-table"><div class="loading">Chargement...</div></div>
+    </div>
+  </section>
+
+  <!-- TAB: FEEDBACK -->
+  <section class="tab" id="tab-feedback">
+    <div class="card">
+      <div class="card-header"><div><div class="card-title">✎ Human Feedback — Learning Loop</div><div class="card-sub">Valider ou corriger les décisions de NAO</div></div></div>
+      <div class="feedback-info"><span>🧠</span><div>Sélectionnez une décision → Validez ou corrigez → NAO s'améliore automatiquement.</div></div>
+      <div id="feedback-table"><div class="loading">Chargement...</div></div>
+    </div>
+    <div class="modal-overlay" id="fb-modal" style="display:none">
+      <div class="modal">
+        <div class="modal-header"><div class="modal-title">Feedback Humain</div><button class="modal-close" onclick="closeFb()">✕</button></div>
+        <div class="rf"><div class="rf-label">Décision NAO</div><div class="rf-value" id="fb-decision">—</div></div>
+        <div class="rf" style="margin-top:10px"><div class="rf-label">Route</div><div class="route-tag" id="fb-route">—</div></div>
+        <div class="modal-question">Cette décision était-elle correcte ?</div>
+        <div class="modal-actions">
+          <button class="btn-success" onclick="submitFb(false)">✓ Oui — Correct</button>
+          <button class="btn-danger" onclick="showOverride()">✗ Non — Corriger</button>
+        </div>
+        <div id="override-area" style="display:none">
+          <textarea id="override-text" class="decide-textarea" rows="2" placeholder="Votre décision correcte..."></textarea>
+          <textarea id="outcome-text" class="decide-textarea" rows="2" placeholder="Notes / outcome (optionnel)" style="margin-top:8px"></textarea>
+          <button class="btn-primary" onclick="submitFb(true)" style="margin-top:8px">Enregistrer la correction</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB: METRICS -->
+  <section class="tab" id="tab-metrics">
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon green">✓</div><div><div class="stat-value" id="m-acc">—</div><div class="stat-label">Accuracy</div></div></div>
+      <div class="stat-card"><div class="stat-icon blue">~</div><div><div class="stat-value" id="m-conf">—</div><div class="stat-label">Confidence Moy.</div></div></div>
+      <div class="stat-card"><div class="stat-icon yellow">⟳</div><div><div class="stat-value" id="m-drift">—</div><div class="stat-label">Drift Score</div></div></div>
+      <div class="stat-card"><div class="stat-icon red">!</div><div><div class="stat-value" id="m-ovr">—</div><div class="stat-label">Corrections</div></div></div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Patterns d'Erreurs</div></div>
+        <div id="error-patterns"><div class="loading">Chargement...</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Améliorer NAO</div></div>
+        <div class="improve-tips">
+          <div class="tip"><div class="tip-num">1</div><div>Corriger les erreurs dans <strong>Feedback</strong></div></div>
+          <div class="tip"><div class="tip-num">2</div><div>Modifier <code>brain/axioms.md</code> avec tes règles</div></div>
+          <div class="tip"><div class="tip-num">3</div><div>Ajouter des exemples dans <code>brain/voice_examples.md</code></div></div>
+          <div class="tip"><div class="tip-num">4</div><div>Relancer la même question — NAO s'est amélioré !</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB: ADMIN -->
+  <section class="tab" id="tab-admin">
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header"><div class="card-title">👥 Utilisateurs</div></div>
+        <div id="users-list"><div class="loading">Chargement...</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">➕ Ajouter un utilisateur</div></div>
+        <div class="form-row">
+          <div class="form-group"><label>Nom d'utilisateur</label><input class="form-input" id="new-username" placeholder="username"/></div>
+          <div class="form-group"><label>Mot de passe</label><input class="form-input" type="password" id="new-password" placeholder="••••••••"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Nom complet</label><input class="form-input" id="new-name" placeholder="Prénom Nom"/></div>
+          <div class="form-group"><label>Rôle</label>
+            <select class="form-select" id="new-role"><option value="user">Utilisateur</option><option value="admin">Admin</option></select>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="createUser()">Créer l'utilisateur</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

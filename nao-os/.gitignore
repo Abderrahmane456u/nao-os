@@ -1,0 +1,7 @@
+.env
+__pycache__/
+*.pyc
+*.pyo
+memory/_test_*.csv
+memory/escalations.json
+memory/pending_review.json
