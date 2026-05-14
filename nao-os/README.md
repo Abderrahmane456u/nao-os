@@ -1,88 +1,88 @@
-# NAO-OS — Système Autonome de Prise de Décision par Intelligence Artificielle
+# NAO-OS — Autonomous AI Decision Orchestration System
 
-> **Conception et Implémentation d'un Système de Décision Autonome basé sur les Large Language Models avec Pipeline de Feedback Humain-IA, Dashboard Web Multi-Utilisateurs et Évaluation Qualitative en Temps Réel**
-
----
-
-## 🎯 Présentation
-
-**NAO-OS** est un système d'orchestration décisionnelle autonome qui utilise l'intelligence artificielle (Google Gemini) pour analyser des situations, proposer des décisions structurées, et s'améliorer continuellement grâce à un mécanisme de feedback humain.
-
-Le système dispose d'un **dashboard web complet** avec gestion multi-utilisateurs, accessible depuis n'importe quel navigateur.
+> **Design and Implementation of an Autonomous Decision System based on Large Language Models with Human-AI Feedback Pipeline, Multi-User Web Dashboard and Real-Time Quality Evaluation**
 
 ---
 
-## ⚙️ Architecture du Système
+## 🎯 Overview
+
+**NAO-OS** is an autonomous decision orchestration system that uses AI (Google Gemini) to analyze situations, propose structured decisions, and continuously improve through a human feedback mechanism.
+
+The system includes a **full web dashboard** with multi-user management, accessible from any browser.
+
+---
+
+## ⚙️ System Architecture
 
 ```
 INPUT (question / situation)
         ↓
-   run.py  ←  Point d'entrée principal
+   run.py  ←  Main entry point
         ↓
- nao_clone.py  ←  Cerveau IA (Google Gemini)
+ nao_clone.py  ←  AI Brain (Google Gemini)
         ↓
- decision_router.py  ←  Moteur de règles
+ decision_router.py  ←  Rules engine
         ↓
-   ┌────────────────────────────────┐
-   │  score ≥ 0.85  →  AUTO ✅     │  Exécution automatique
-   │  score 0.60–0.85 → REVIEW 🔍  │  Validation humaine requise
-   │  score < 0.60  →  ESCALATE 🚨 │  Arrêt + alerte urgente
-   └────────────────────────────────┘
+   ┌──────────────────────────────────┐
+   │  score ≥ 0.85  →  AUTO ✅       │  Auto-executed
+   │  score 0.60–0.85 → REVIEW 🔍   │  Human validation required
+   │  score < 0.60  →  ESCALATE 🚨  │  Stop + urgent alert
+   └──────────────────────────────────┘
         ↓
- execution_layer.py  ←  Exécution de la décision
+ execution_layer.py  ←  Decision execution
         ↓
- memory/  ←  Logs CSV + JSON + Métriques
+ memory/  ←  CSV Logs + JSON + Metrics
         ↓
- quality_gate.py  ←  Évaluation qualité (Accuracy, Drift)
+ quality_gate.py  ←  Quality evaluation (Accuracy, Drift)
         ↓
  integrations/  ←  Notion / Telegram / OpenClaw
 ```
 
 ---
 
-## 🗂️ Structure du Projet
+## 🗂️ Project Structure
 
 ```
 nao-os/
 │
 ├── core/
-│   ├── nao_clone.py          # Cerveau IA — Gemini + moteur local intelligent
-│   ├── decision_router.py    # Règles AUTO / REVIEW / ESCALATE
-│   └── execution_layer.py    # Exécution des décisions
+│   ├── nao_clone.py          # AI Brain — Gemini + smart local engine
+│   ├── decision_router.py    # Routing rules AUTO / REVIEW / ESCALATE
+│   └── execution_layer.py    # Decision execution
 │
 ├── brain/
-│   ├── axioms.md             # Règles métier (modifier sans toucher au code)
-│   └── voice_examples.md     # Exemples de raisonnement pour l'IA
+│   ├── axioms.md             # Business rules (edit without touching code)
+│   └── voice_examples.md     # AI reasoning examples
 │
 ├── memory/
-│   ├── decision_log.csv      # Historique complet des décisions
-│   ├── state_memory.json     # État actuel du système
-│   ├── metrics.csv           # Métriques de performance
-│   ├── feedback_log.json     # Corrections humaines
-│   ├── pending_review.json   # Décisions en attente
-│   └── users.json            # Comptes utilisateurs (dashboard)
+│   ├── decision_log.csv      # Full decision history
+│   ├── state_memory.json     # Current system state
+│   ├── metrics.csv           # Performance metrics
+│   ├── feedback_log.json     # Human corrections
+│   ├── pending_review.json   # Decisions awaiting review
+│   └── users.json            # Dashboard user accounts
 │
 ├── integrations/
-│   ├── notion_adapter.py     # Envoi vers Notion
-│   ├── telegram_adapter.py   # Alertes Telegram
-│   └── openclaw_adapter.py   # Connexion OpenClaw
+│   ├── notion_adapter.py     # Push to Notion
+│   ├── telegram_adapter.py   # Telegram alerts
+│   └── openclaw_adapter.py   # OpenClaw connection
 │
 ├── quality/
 │   └── quality_gate.py       # Accuracy, Drift Score, Error Patterns
 │
 ├── dashboard/
-│   ├── server.py             # API REST Flask + Authentification
+│   ├── server.py             # Flask REST API + Authentication
 │   └── static/
-│       ├── index.html        # Dashboard principal
-│       ├── login.html        # Page de connexion
-│       ├── style.css         # Design premium dark mode
-│       └── app.js            # Logique frontend
+│       ├── index.html        # Main dashboard
+│       ├── login.html        # Login page
+│       ├── style.css         # Premium dark mode design
+│       └── app.js            # Frontend logic
 │
-├── config.py                 # Configuration centrale + .env
-├── run.py                    # Orchestrateur CLI principal
-├── test_cases.py             # Suite de 26 tests unitaires
-├── requirements.txt          # Dépendances Python
-├── .env.example              # Template de configuration
+├── config.py                 # Central config + .env loader
+├── run.py                    # CLI orchestrator
+├── test_cases.py             # 26 unit tests
+├── requirements.txt          # Python dependencies
+├── .env.example              # Configuration template
 └── README.md                 # Documentation
 ```
 
@@ -90,181 +90,181 @@ nao-os/
 
 ## 🚀 Installation
 
-### Prérequis
+### Prerequisites
 - Python 3.10+
 - pip
 
-### 1. Cloner le projet
+### 1. Clone the project
 ```bash
-git clone https://github.com/votre-username/nao-os.git
+git clone https://github.com/your-username/nao-os.git
 cd nao-os
 ```
 
-### 2. Installer les dépendances
+### 2. Install dependencies
 ```bash
 pip install -r requirements.txt
 ```
 
-### 3. Configurer l'environnement
+### 3. Configure environment
 ```bash
-# Copier le template
-copy .env.example .env   # Windows
-cp .env.example .env     # Linux/Mac
+# Windows
+copy .env.example .env
+
+# Linux/Mac
+cp .env.example .env
 ```
 
-Ouvrir `.env` et remplir :
+Edit `.env` and fill in:
 ```env
-GEMINI_API_KEY=votre_cle_gemini_ici
+GEMINI_API_KEY=your_gemini_api_key_here
 GEMINI_MODEL=models/gemini-2.0-flash-lite
 AUTO_THRESHOLD=0.85
 REVIEW_THRESHOLD=0.60
 ```
 
-> 💡 Obtenir une clé Gemini gratuite : [aistudio.google.com](https://aistudio.google.com)
+> 💡 Get a free Gemini API key at: [aistudio.google.com](https://aistudio.google.com)
 
 ---
 
-## 🖥️ Dashboard Web (Interface Visuelle)
+## 🖥️ Web Dashboard
 
-### Lancer le dashboard
+### Start the dashboard
 ```powershell
 # Windows
 $env:PYTHONUTF8=1; python dashboard/server.py
-```
 
-```bash
 # Linux/Mac
 PYTHONUTF8=1 python dashboard/server.py
 ```
 
-### Accéder au dashboard
-Ouvrir le navigateur sur : **http://localhost:5000**
+### Access the dashboard
+Open your browser at: **http://localhost:5000**
 
-### Comptes par défaut
+### Default accounts
 
-| Compte | Mot de passe | Rôle |
-|--------|-------------|------|
-| `admin` | `admin123` | Administrateur |
-| `user1` | `user123` | Utilisateur |
+| Account | Password | Role |
+|---------|----------|------|
+| `admin` | `admin123` | Administrator |
+| `user1` | `user123` | Standard user |
 
-### Fonctionnalités du Dashboard
+### Dashboard Features
 
-| Onglet | Description |
-|--------|-------------|
-| **Dashboard** | Stats globales, pipeline animé, décisions récentes |
-| **Décider** | Soumettre une question à NAO en temps réel |
-| **Historique** | Toutes les décisions avec recherche et filtres |
-| **Feedback** | Valider ou corriger les décisions (learning loop) |
-| **Métriques** | Accuracy, drift score, patterns d'erreurs |
-| **Utilisateurs** | Gérer les comptes (admin uniquement) |
+| Tab | Description |
+|-----|-------------|
+| **Dashboard** | Global stats, animated pipeline, recent decisions |
+| **Decide** | Submit a question to NAO in real time |
+| **History** | All decisions with search and filters |
+| **Feedback** | Validate or correct decisions (learning loop) |
+| **Metrics** | Accuracy, drift score, error patterns |
+| **Users** | Manage accounts (admin only) |
 
 ---
 
-## 👥 Mode Multi-Utilisateurs
+## 👥 Multi-User Mode
 
-Le système supporte plusieurs utilisateurs avec des rôles distincts.
+The system supports multiple users with distinct roles.
 
-### Rôles
+### Roles
 
-| Rôle | Permissions |
-|------|-------------|
-| **admin** | Accès complet + gestion des utilisateurs |
-| **user** | Décisions, historique personnel, feedback |
+| Role | Permissions |
+|------|------------|
+| **admin** | Full access + user management |
+| **user** | Decisions, personal history, feedback |
 
-### Gestion des utilisateurs (via dashboard)
-1. Se connecter en tant qu'admin
-2. Aller dans l'onglet **Utilisateurs**
-3. Créer / supprimer des comptes
+### User Management (via dashboard)
+1. Log in as admin
+2. Go to the **Users** tab
+3. Create / delete accounts
 
-### Gestion via API REST
+### User Management via REST API
 ```bash
-# Créer un utilisateur
+# Create a user
 POST /api/admin/users
-{ "username": "marie", "password": "pass123", "name": "Marie Dupont", "role": "user" }
+{ "username": "john", "password": "pass123", "name": "John Doe", "role": "user" }
 
-# Supprimer un utilisateur
-DELETE /api/admin/users/marie
+# Delete a user
+DELETE /api/admin/users/john
 
-# Changer le mot de passe
-PUT /api/admin/users/marie/password
+# Change password
+PUT /api/admin/users/john/password
 { "password": "newpass456" }
 ```
 
 ---
 
-## ▶️ Utilisation — Mode CLI
+## ▶️ CLI Usage
 
-> **Windows PowerShell** : préfixer chaque commande avec `$env:PYTHONUTF8=1;`
+> **Windows PowerShell**: prefix each command with `$env:PYTHONUTF8=1;`
 
-### Lancer une décision
+### Run a decision
 ```powershell
-$env:PYTHONUTF8=1; python run.py "Doit-on signer le contrat avec le client X ?"
+$env:PYTHONUTF8=1; python run.py "Should we sign the contract with client X?"
 ```
 
-### Mode interactif
+### Interactive mode
 ```powershell
 $env:PYTHONUTF8=1; python run.py --interactive
 ```
 ```
-NAO > Doit-on recruter ce candidat ?
-NAO > Approuver le budget de 50 000 euros ?
-NAO > report        ← voir les métriques
-NAO > feedback      ← corriger une décision
+NAO > Should we hire this candidate?
+NAO > Approve a budget of $50,000?
+NAO > report        ← view quality metrics
+NAO > feedback      ← correct a decision
 NAO > exit
 ```
 
-### Toutes les commandes CLI
+### All CLI commands
 ```powershell
-# Question directe
-$env:PYTHONUTF8=1; python run.py "ta question"
+# Direct question
+$env:PYTHONUTF8=1; python run.py "your question here"
 
-# Mode interactif
+# Interactive mode
 $env:PYTHONUTF8=1; python run.py --interactive
 
-# Rapport qualité
+# Quality report
 $env:PYTHONUTF8=1; python run.py --report
 
-# Corriger une décision (learning loop)
+# Human feedback (learning loop)
 $env:PYTHONUTF8=1; python run.py --feedback
 
-# État du système
+# System state
 $env:PYTHONUTF8=1; python run.py --state
 
-# Tests unitaires (26 tests)
+# Run all tests (26 tests)
 $env:PYTHONUTF8=1; python test_cases.py
 ```
 
 ---
 
-## 🌐 API REST
+## 🌐 REST API
 
-Le dashboard expose une API REST complète.
+The dashboard exposes a complete REST API.
 
-| Méthode | Endpoint | Description |
-|---------|----------|-------------|
-| `POST` | `/api/auth/login` | Connexion |
-| `POST` | `/api/auth/logout` | Déconnexion |
-| `GET` | `/api/auth/me` | Utilisateur courant |
-| `POST` | `/api/decide` | Lancer une décision |
-| `GET` | `/api/decisions` | Historique des décisions |
-| `GET` | `/api/metrics` | Métriques qualité |
-| `GET` | `/api/state` | État du système |
-| `POST` | `/api/feedback` | Enregistrer un feedback |
-| `GET` | `/api/admin/users` | Liste des utilisateurs |
-| `POST` | `/api/admin/users` | Créer un utilisateur |
-| `DELETE` | `/api/admin/users/<u>` | Supprimer un utilisateur |
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `POST` | `/api/auth/login` | Login |
+| `POST` | `/api/auth/logout` | Logout |
+| `GET` | `/api/auth/me` | Current user |
+| `POST` | `/api/decide` | Run a decision |
+| `GET` | `/api/decisions` | Decision history |
+| `GET` | `/api/metrics` | Quality metrics |
+| `GET` | `/api/state` | System state |
+| `POST` | `/api/feedback` | Submit feedback |
+| `GET` | `/api/admin/users` | List all users |
+| `POST` | `/api/admin/users` | Create a user |
+| `DELETE` | `/api/admin/users/<u>` | Delete a user |
 
-### Exemple d'appel API
+### API Example
 ```bash
-# Lancer une décision
+# Run a decision
 curl -X POST http://localhost:5000/api/decide \
   -H "Content-Type: application/json" \
-  -d '{"input": "Doit-on signer le contrat ?"}'
+  -d '{"input": "Should we sign this contract?"}'
 ```
 
 ```json
 {
-  "decision": "Procéder à la signature après révision juridique...",
+  "decision": "Proceed with signing after legal review of key clauses...",
   "confidence": 0.76,
   "risk_level": "MEDIUM",
   "routing": "REVIEW",
@@ -274,120 +274,120 @@ curl -X POST http://localhost:5000/api/decide \
 
 ---
 
-## 🧪 Exemples de Décisions
+## 🧪 Decision Examples
 
-| Question | Décision NAO | Route |
+| Question | NAO Decision | Route |
 |---|---|---|
-| `"Signer contrat 15 000€ ?"` | Révision juridique avant signature | 🔍 REVIEW |
-| `"Recruter candidat senior ?"` | 2 entretiens techniques + 1 RH | 🔍 REVIEW |
-| `"Renouveler abonnement client ?"` | Audit KPIs avant renouvellement | ✅ AUTO |
-| `"Investir 80 000€ ?"` | Validation COMEX obligatoire | 🚨 ESCALATE |
-| `"Résilier contrat immédiatement ?"` | STOP — consulter juridique | 🚨 ESCALATE |
-| `"Onboarding nouveau client ?"` | Assigner account manager sous 48h | ✅ AUTO |
-| `"Lancer produit en production ?"` | Tests QA + staging d'abord | 🔍 REVIEW |
-| `"Partenariat avec startup TechX ?"` | Due diligence requise | 🔍 REVIEW |
+| `"Sign contract for $15,000?"` | Legal review before signing | 🔍 REVIEW |
+| `"Hire senior developer?"` | 2 tech interviews + 1 HR | 🔍 REVIEW |
+| `"Renew client subscription?"` | KPI audit before renewal | ✅ AUTO |
+| `"Invest $80,000?"` | Executive committee approval required | 🚨 ESCALATE |
+| `"Terminate contract immediately?"` | STOP — consult legal team | 🚨 ESCALATE |
+| `"Onboard new premium client?"` | Assign account manager within 48h | ✅ AUTO |
+| `"Launch product to production?"` | QA tests + staging first | 🔍 REVIEW |
+| `"Strategic partnership with TechX?"` | Due diligence required | 🔍 REVIEW |
 
 ---
 
-## 🧠 Learning Layer — Boucle d'Apprentissage Continu
+## 🧠 Learning Layer — Continuous Feedback Loop
 
-| Étape | Action |
-|-------|--------|
-| 1 | NAO analyse et propose une décision |
-| 2 | La décision est sauvegardée dans `decision_log.csv` |
-| 3 | L'humain valide ou corrige via Dashboard ou `--feedback` |
-| 4 | `quality_gate.py` compare IA vs humain |
-| 5 | `metrics.csv` est mis à jour (accuracy, drift) |
-| 6 | Le développeur améliore `axioms.md` |
-| 7 | NAO décide mieux la prochaine fois |
-
----
-
-## 📊 Quality Gate — Métriques
-
-| Métrique | Description |
-|---|---|
-| **Accuracy** | % décisions acceptées sans correction |
-| **Avg Confidence** | Confiance moyenne du système |
-| **Drift Score** | Stabilité sur les 10 dernières décisions |
-| **Error Patterns** | Types d'erreurs les plus fréquents |
+| Step | Action |
+|------|--------|
+| 1 | NAO analyzes and proposes a decision |
+| 2 | Decision is saved to `decision_log.csv` |
+| 3 | Human validates or corrects via Dashboard or `--feedback` |
+| 4 | `quality_gate.py` compares AI vs human |
+| 5 | `metrics.csv` is updated (accuracy, drift) |
+| 6 | Developer improves `axioms.md` |
+| 7 | NAO makes better decisions next time |
 
 ---
 
-## 🛠️ Améliorer NAO sans toucher au code
+## 📊 Quality Gate — Metrics
 
-### 1. Modifier les règles métier
-Éditer `brain/axioms.md` :
+| Metric | Description |
+|--------|-------------|
+| **Accuracy** | % decisions accepted without correction |
+| **Avg Confidence** | System average confidence score |
+| **Drift Score** | Stability over last 10 decisions |
+| **Error Patterns** | Most frequent error types |
+
+---
+
+## 🛠️ Improve NAO Without Touching Code
+
+### 1. Edit business rules
+Edit `brain/axioms.md`:
 ```markdown
-## RÈGLE AJOUTÉE
-- Tout contrat > 10 000€ → confidence max 0.75 → toujours REVIEW
-- Tout nouveau client sans historique → réduire confidence de 0.20
+## NEW RULE
+- Any contract > $10,000 → max confidence 0.75 → always REVIEW
+- Any new client without history → reduce confidence by 0.20
 ```
 
-### 2. Ajouter des exemples
-Éditer `brain/voice_examples.md` :
+### 2. Add examples
+Edit `brain/voice_examples.md`:
 ```markdown
-## EXEMPLE RÉEL
-INPUT: "Approuver remise de 30% pour client fidèle ?"
-RÉPONSE: { "decision": "Accorder 15% max...", "confidence": 0.74, ... }
+## REAL EXAMPLE
+INPUT: "Approve 30% discount for loyal client?"
+RESPONSE: { "decision": "Grant 15% max...", "confidence": 0.74, ... }
 ```
 
-### 3. Ajuster les seuils dans `.env`
+### 3. Adjust thresholds in `.env`
 ```env
-AUTO_THRESHOLD=0.90    # Plus strict pour auto-exécution
-REVIEW_THRESHOLD=0.65  # Plus de décisions en review
+AUTO_THRESHOLD=0.90    # Stricter auto-execution
+REVIEW_THRESHOLD=0.65  # More decisions go to review
 ```
 
 ---
 
-## 🔌 Intégrations (optionnelles)
+## 🔌 Optional Integrations
 
-| Intégration | Variables `.env` | Rôle |
+| Integration | `.env` Variables | Role |
 |---|---|---|
-| **Notion** | `NOTION_TOKEN` + `NOTION_DATABASE_ID` | Push décisions |
-| **Telegram** | `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` | Alertes mobile |
-| **OpenClaw** | `OPENCLAW_API_URL` | Orchestration externe |
+| **Notion** | `NOTION_TOKEN` + `NOTION_DATABASE_ID` | Push decisions |
+| **Telegram** | `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` | Mobile alerts |
+| **OpenClaw** | `OPENCLAW_API_URL` | External orchestration |
 
 ---
 
-## 🧰 Technologies Utilisées
+## 🧰 Tech Stack
 
-| Technologie | Usage |
+| Technology | Usage |
 |---|---|
-| **Python 3.10+** | Langage principal |
-| **Google Gemini AI** | Moteur de décision IA |
-| **Flask + Flask-CORS** | API REST + Dashboard web |
-| **HTML / CSS / JavaScript** | Interface utilisateur (Vanilla) |
-| **CSV / JSON** | Stockage mémoire (sans base de données) |
-| **python-dotenv** | Variables d'environnement |
-| **unittest** | 26 tests automatisés |
+| **Python 3.10+** | Main language |
+| **Google Gemini AI** | AI decision engine |
+| **Flask + Flask-CORS** | REST API + Web dashboard |
+| **HTML / CSS / JavaScript** | Frontend UI (Vanilla) |
+| **CSV / JSON** | Memory storage (no database) |
+| **python-dotenv** | Environment variables |
+| **unittest** | 26 automated tests |
 
 ---
 
 ## 📈 Roadmap
 
-- [x] Pipeline de décision complet (run → route → execute → log)
-- [x] Moteur local intelligent (16 catégories de décisions)
-- [x] Boucle de feedback humain
-- [x] Quality Gate avec métriques
-- [x] 26 tests unitaires
-- [x] Intégrations Notion / Telegram / OpenClaw (stubs)
-- [x] Dashboard Web (Flask + HTML/CSS/JS)
-- [x] Mode multi-utilisateurs avec rôles admin/user
-- [x] API REST complète
-- [ ] Export rapport PDF
-- [ ] Déploiement cloud (Heroku / Railway)
+- [x] Complete decision pipeline (run → route → execute → log)
+- [x] Smart local engine (16 decision categories)
+- [x] Human feedback loop
+- [x] Quality Gate with metrics
+- [x] 26 unit tests
+- [x] Notion / Telegram / OpenClaw integrations (stubs)
+- [x] Web Dashboard (Flask + HTML/CSS/JS)
+- [x] Multi-user mode with admin/user roles
+- [x] Complete REST API
+- [ ] PDF report export
+- [ ] Cloud deployment (Railway / Heroku)
 
 ---
 
-## 👨‍💻 Auteur
+## 👨‍💻 Author
 
-Projet réalisé dans le cadre du **Projet de Fin d'Études (PFE)**.
+Final Year Project (PFE) — Computer Science.
 
-> *"NAO-OS transforme les décisions informelles et non-tracées en un système intelligent, cohérent et auto-apprenant."*
+> *"NAO-OS transforms informal, untracked decisions into an intelligent, consistent and self-improving system."*
 
 ---
 
-## 📄 Licence
+## 📄 License
 
-MIT License — libre d'utilisation et de modification.
+MIT License — free to use and modify.

@@ -1,7 +1,7 @@
 """
 NAO-OS — nao_clone.py
 ======================
-Cerveau IA : Gemini LIVE si clé disponible, sinon moteur local intelligent.
+AI Brain: Gemini LIVE if API key available, otherwise smart local rule engine.
 """
 
 import json
@@ -28,21 +28,21 @@ def _parse_json_response(text: str) -> dict:
     match = re.search(r"\{.*\}", text, re.DOTALL)
     if match:
         return json.loads(match.group(0))
-    raise ValueError(f"No valid JSON:\n{text[:300]}")
+    raise ValueError(f"No valid JSON found:\n{text[:300]}")
 
 
-# ── MOTEUR LOCAL INTELLIGENT ──────────────────────────────────────────────────
+# ── SMART LOCAL ENGINE ────────────────────────────────────────────────────────
 def _smart_local_decision(input_text: str, quiet: bool = False) -> dict:
     """
-    Analyse le texte et génère une décision réelle sans API.
-    Utilise des règles métier basées sur keywords + montants.
+    Analyzes input and generates a real decision without API.
+    Uses keyword matching + financial amount detection.
     """
     if not quiet:
-        print("  [LOCAL ENGINE] Analyse par règles métier (Gemini quota épuisé)")
+        print("  [LOCAL ENGINE] Analyzing with business rules (Gemini quota exhausted)")
 
     text = input_text.lower()
 
-    # ── Détection des montants financiers ─────────────────────────────────────
+    # ── Detect financial amounts ──────────────────────────────────────────────
     amounts = re.findall(r"(\d[\d\s\.]*)\s*(?:euro|euros|€|dh|mad|dollar|\$|k€|k\$)", text)
     max_amount = 0
     for a in amounts:
@@ -54,95 +54,94 @@ def _smart_local_decision(input_text: str, quiet: bool = False) -> dict:
         except Exception:
             pass
 
-    # ── Règles métier par catégorie ───────────────────────────────────────────
+    # ── Business rules by category ────────────────────────────────────────────
     rules = [
-        # (keywords, decision_type, decision, risk, confidence_base)
-        (["résilier", "résiliation", "terminer contrat", "annuler contrat"],
-         "Résiliation de contrat",
-         "NE PAS procéder sans avis juridique. Vérifier les clauses de préavis et pénalités avant toute action.",
+        (["terminat", "rescind", "cancel contract", "résilier", "résiliation"],
+         "Contract Termination",
+         "DO NOT proceed without legal advice. Review notice period clauses and potential penalties before any action.",
          "HIGH", 0.52),
 
-        (["licenci", "renvoyer", "congédi", "mettre fin au poste"],
-         "Licenciement RH",
-         "Stopper la procédure. Consulter le service juridique RH et vérifier la conformité légale avant de procéder.",
+        (["fire", "layoff", "dismiss", "licenci", "terminate employee"],
+         "HR Termination",
+         "STOP — consult the HR legal team and verify full legal compliance before proceeding.",
          "HIGH", 0.48),
 
-        (["investir", "investissement", "lever de fonds", "capital"],
-         "Décision d'investissement",
-         "Soumettre au comité financier avec analyse ROI, plan de risque et projection sur 3 ans. Ne pas décider seul.",
+        (["invest", "funding", "capital raise", "venture"],
+         "Investment Decision",
+         "Submit to financial committee with ROI analysis, risk plan, and 3-year projection. Do not decide alone.",
          "HIGH", 0.58),
 
-        (["signer", "signature", "contrat", "accord", "convention"],
-         "Signature de contrat",
-         "Procéder à la signature après révision juridique des clauses clés (responsabilité, paiement, résiliation).",
+        (["sign", "signing", "contract", "agreement", "signer", "contrat"],
+         "Contract Signing",
+         "Proceed with signing after legal review of key clauses (liability, payment terms, termination conditions).",
          "MEDIUM", 0.76),
 
-        (["recrut", "embauche", "embaucher", "candidat", "poste"],
-         "Recrutement",
-         "Valider le profil avec le manager. Lancer l'offre et planifier 2 entretiens techniques + 1 RH avant décision finale.",
+        (["hire", "recruit", "candidate", "onboard employee", "recrut", "embauche"],
+         "Recruitment",
+         "Validate profile with hiring manager. Schedule 2 technical interviews + 1 HR interview before final decision.",
          "MEDIUM", 0.79),
 
-        (["fournisseur", "prestataire", "sous-traitant", "vendor", "supplier"],
-         "Gestion fournisseur",
-         "Évaluer les performances sur les 3 derniers mois, comparer 3 offres concurrentes, puis décider du renouvellement.",
+        (["supplier", "vendor", "subcontract", "fournisseur", "prestataire"],
+         "Supplier Management",
+         "Evaluate performance over the last 3 months, compare 3 competing offers, then decide on renewal.",
          "MEDIUM", 0.74),
 
-        (["renouveler", "renouvellement", "prolonger", "extension"],
-         "Renouvellement",
-         "Renouveler sous condition d'audit des KPIs passés. Renégocier les conditions si performance < 80%.",
+        (["renew", "renewal", "extend", "extension", "renouveler"],
+         "Contract Renewal",
+         "Renew subject to KPI audit of past performance. Renegotiate terms if performance is below 80%.",
          "LOW", 0.85),
 
-        (["budget", "financement", "allocation", "dépense"],
-         "Approbation budget",
-         "Valider le budget avec le CFO. Détailler les postes de dépense et prévoir une marge de contingence de 10%.",
+        (["budget", "funding request", "allocation", "expenditure", "spending"],
+         "Budget Approval",
+         "Validate budget with CFO. Detail all expense items and include a 10% contingency margin.",
          "HIGH", 0.61),
 
-        (["lancer", "launch", "déployer", "déploiement", "mise en production", "go-live"],
-         "Lancement / Déploiement",
-         "Procéder au lancement en staging d'abord. Valider les tests QA, définir les KPIs de succès et plan de rollback.",
+        (["launch", "deploy", "release", "go-live", "production", "lancer"],
+         "Product Launch / Deployment",
+         "Deploy to staging environment first. Validate QA tests, define success KPIs and rollback plan.",
          "MEDIUM", 0.78),
 
-        (["client", "customer", "onboarding", "intégration client"],
-         "Relation client",
-         "Approuver l'onboarding. Assigner un account manager, envoyer le kit de bienvenue sous 48h.",
+        (["client", "customer", "onboard", "onboarding"],
+         "Client Relationship",
+         "Approve the onboarding. Assign an account manager and send the welcome kit within 48 hours.",
          "LOW", 0.88),
 
-        (["partenariat", "partnership", "alliance", "collaboration"],
-         "Partenariat stratégique",
-         "Réaliser une due diligence partenaire. Valider les synergies commerciales et définir les modalités de partage.",
+        (["partner", "partnership", "alliance", "collaboration", "joint venture"],
+         "Strategic Partnership",
+         "Conduct partner due diligence. Validate commercial synergies and define profit-sharing terms.",
          "MEDIUM", 0.71),
 
-        (["remboursement", "refund", "avoir", "litige"],
-         "Remboursement / Litige",
-         "Valider le remboursement selon la politique interne. Traiter sous 5 jours ouvrés. Documenter le motif.",
+        (["refund", "reimburs", "chargeback", "dispute", "claim"],
+         "Refund / Dispute",
+         "Validate the refund per internal policy. Process within 5 business days. Document the reason.",
          "MEDIUM", 0.77),
 
-        (["achat", "acheter", "acquisition", "procurement", "commande"],
-         "Achat / Procurement",
-         "Approuver l'achat après comparaison de 3 devis minimum. Valider avec le responsable budgétaire.",
+        (["purchase", "buy", "procure", "acquisition", "order", "achat"],
+         "Procurement",
+         "Approve the purchase after comparing at least 3 quotes. Validate with the budget owner.",
          "MEDIUM", 0.80),
 
-        (["prix", "tarif", "discount", "remise", "réduction"],
-         "Politique de prix",
-         "Valider la remise avec le responsable commercial. Max 20% sans validation direction. Au-delà : soumettre au COMEX.",
+        (["price", "pricing", "discount", "rebate", "reduction", "remise"],
+         "Pricing Decision",
+         "Validate the discount with the sales manager. Max 20% without executive approval. Above that: submit to C-suite.",
          "MEDIUM", 0.75),
 
-        (["stratégi", "strategy", "pivot", "transformation"],
-         "Décision stratégique",
-         "Escalader au COMEX ou direction générale. Ce type de décision nécessite une validation au plus haut niveau.",
+        (["strateg", "pivot", "transform", "restructur"],
+         "Strategic Decision",
+         "Escalate to executive committee or CEO. This type of decision requires top-level validation.",
          "HIGH", 0.55),
 
-        (["urgence", "urgent", "asap", "immédiat", "critique"],
-         "Décision urgente",
-         "Identifier la décision minimale nécessaire maintenant, agir dessus, puis escalader pour la stratégie complète.",
+        (["urgent", "asap", "immediate", "critical", "emergency"],
+         "Urgent Decision",
+         "Identify the minimum necessary action now, execute it, then escalate for the complete strategy.",
          "MEDIUM", 0.72),
     ]
 
-    # ── Match de règle ────────────────────────────────────────────────────────
-    matched_type    = "Décision opérationnelle"
-    matched_decision = "Analyser l'impact, valider avec le responsable direct, documenter la décision et procéder."
-    matched_risk    = "LOW"
-    matched_conf    = 0.82
+    # ── Match rule ────────────────────────────────────────────────────────────
+    matched_type     = "Operational Decision"
+    matched_decision = "Analyze the impact, validate with the direct manager, document the decision, then proceed."
+    matched_risk     = "LOW"
+    matched_conf     = 0.82
 
     for keywords, dtype, decision, risk, conf in rules:
         if any(kw in text for kw in keywords):
@@ -152,32 +151,32 @@ def _smart_local_decision(input_text: str, quiet: bool = False) -> dict:
             matched_conf     = conf
             break
 
-    # ── Ajustement selon le montant ───────────────────────────────────────────
+    # ── Adjust for financial amount ───────────────────────────────────────────
     amount_str = ""
     if max_amount > 0:
-        amount_str = f" (Montant : {int(max_amount):,}€)".replace(",", " ")
+        amount_str = f" (Amount: ${int(max_amount):,})"
         if max_amount > 50000:
             matched_risk = "HIGH"
             matched_conf = min(matched_conf, 0.60)
-            matched_decision += f" ATTENTION : montant de {int(max_amount):,}€ détecté — validation direction obligatoire.".replace(",", " ")
+            matched_decision += f" WARNING: amount of ${int(max_amount):,} detected — executive approval mandatory."
         elif max_amount > 10000 and matched_risk == "LOW":
             matched_risk = "MEDIUM"
             matched_conf = min(matched_conf, 0.78)
 
-    # ── Raisonnement ─────────────────────────────────────────────────────────
+    # ── Build reasoning ───────────────────────────────────────────────────────
     reasoning = (
-        f"1. Type de décision identifié : {matched_type}.\n"
-        f"2. Niveau de risque évalué : {matched_risk}{amount_str}.\n"
-        f"3. Règles métier appliquées depuis axioms.md.\n"
-        f"4. Confiance calculée : {matched_conf:.2f} — "
-        + ("Exécution automatique possible." if matched_conf >= 0.85
-           else "Validation humaine recommandée." if matched_conf >= 0.60
-           else "Escalade obligatoire.")
+        f"1. Decision type identified: {matched_type}.\n"
+        f"2. Risk level assessed: {matched_risk}{amount_str}.\n"
+        f"3. Business rules applied from axioms.md.\n"
+        f"4. Confidence: {matched_conf:.2f} — "
+        + ("Automatic execution possible." if matched_conf >= 0.85
+           else "Human validation recommended." if matched_conf >= 0.60
+           else "Escalation required.")
     )
 
     flags = ["LOCAL_ENGINE"]
     if max_amount > 10000:
-        flags.append(f"MONTANT_ELEVE:{int(max_amount)}EUR")
+        flags.append(f"HIGH_AMOUNT:{int(max_amount)}")
     if matched_risk == "HIGH":
         flags.append("HIGH_RISK_DETECTED")
 
@@ -187,8 +186,8 @@ def _smart_local_decision(input_text: str, quiet: bool = False) -> dict:
         "confidence":  matched_conf,
         "risk_level":  matched_risk,
         "assumptions": [
-            f"Décision catégorisée comme : {matched_type}",
-            "Analyse locale — activer Gemini pour une analyse IA complète",
+            f"Decision categorized as: {matched_type}",
+            "Local analysis — enable Gemini for full AI-powered decisions",
         ],
         "flags": flags,
     }
@@ -219,28 +218,28 @@ def _live_decision(input_text: str) -> dict:
 def get_decision(input_text: str, quiet: bool = False) -> dict:
     if not input_text or not input_text.strip():
         return {
-            "decision":   "Aucune question fournie.",
-            "reasoning":  "Le champ input est vide.",
-            "confidence": 0.0,
-            "risk_level": "HIGH",
+            "decision":    "No input provided.",
+            "reasoning":   "The input field is empty.",
+            "confidence":  0.0,
+            "risk_level":  "HIGH",
             "assumptions": [],
-            "flags": ["EMPTY_INPUT"],
+            "flags":       ["EMPTY_INPUT"],
         }
 
-    # LIVE : Gemini API
+    # LIVE: Gemini API
     if not config.USE_STUB_AI:
         try:
             return _live_decision(input_text)
         except Exception as e:
             if not quiet:
                 print(f"  [Gemini ERROR] {str(e)[:120]}")
-                print("  Basculement vers moteur local.")
+                print("  Switching to local engine.")
 
-    # LOCAL : moteur de règles intelligent
+    # LOCAL: smart rule-based engine
     return _smart_local_decision(input_text, quiet=quiet)
 
 
 if __name__ == "__main__":
-    test = " ".join(sys.argv[1:]) or "Doit-on signer le contrat avec Dupont SA pour 15000 euros ?"
+    test = " ".join(sys.argv[1:]) or "Should we sign the contract with Dupont SA for $15,000?"
     result = get_decision(test)
     print(json.dumps(result, indent=2, ensure_ascii=False))
