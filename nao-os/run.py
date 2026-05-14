@@ -12,14 +12,18 @@ Usage:
 """
 
 import sys
+import os
 import json
 import argparse
 from pathlib import Path
 from datetime import datetime, timezone
 
-# ── Force UTF-8 on Windows ───────────────────────────────────────────────────
+# ── Force UTF-8 on Windows (automatic — no $env:PYTHONUTF8=1 needed) ─────────
+os.environ.setdefault("PYTHONUTF8", "1")
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 # ── Ensure project root is in path ───────────────────────────────────────────
 ROOT = Path(__file__).parent

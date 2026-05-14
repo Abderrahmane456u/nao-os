@@ -76,3 +76,7 @@ timestamp,input,decision,reasoning,confidence,risk_level,routing,execution_statu
 2. Risk level assessed: MEDIUM (Amount: $15,000).
 3. Business rules applied from axioms.md.
 4. Confidence: 0.76 — Human validation recommended.",0.76,MEDIUM,REVIEW,PENDING_REVIEW,NO,
+2026-05-14T23:25:29.077089,Should we hire this candidate?,Validate profile with hiring manager. Schedule 2 technical interviews + 1 HR interview before final decision.,"1. Decision type identified: Recruitment.
+2. Risk level assessed: MEDIUM.
+3. Business rules applied from axioms.md.
+4. Confidence: 0.79 — Human validation recommended.",0.79,MEDIUM,REVIEW,PENDING_REVIEW,NO,

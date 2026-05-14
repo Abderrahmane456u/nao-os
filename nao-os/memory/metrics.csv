@@ -1,2 +1,5 @@
 date,total_decisions,auto_count,review_count,escalate_count,accuracy,avg_confidence,drift_score
 2026-05-13,5,0,5,0,1.0,0.82,0.0
+2026-05-15,29,1,28,0,1.0,0.7931,0.0447
+2026-05-15,29,1,28,0,1.0,0.7931,0.0447
+2026-05-15,29,1,28,0,1.0,0.7931,0.0447

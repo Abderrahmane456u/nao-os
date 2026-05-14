@@ -6,7 +6,8 @@ Lancer: python dashboard/server.py
 Accès : http://localhost:5000
 """
 
-import sys, json, csv, hashlib, secrets
+import sys, os, json, csv, hashlib, secrets
+os.environ.setdefault("PYTHONUTF8", "1")
 from pathlib import Path
 from datetime import datetime, timezone
 from functools import wraps
