@@ -1,9 +1,9 @@
 """
 NAO-OS — Dashboard Server (Flask)
 ===================================
-API REST + Interface Web + Multi-utilisateurs
-Lancer: python dashboard/server.py
-Accès : http://localhost:5000
+REST API + Web Interface + Multi-user support
+Run: python dashboard/server.py
+Access: http://localhost:5000
 """
 
 import sys, os, json, csv, hashlib, secrets
@@ -44,10 +44,10 @@ def _hash(password: str) -> str:
 
 def _load_users() -> dict:
     if not USERS_FILE.exists():
-        # Créer admin par défaut
+        # Create default admin account
         users = {
-            "admin": {"password": _hash("admin123"), "role": "admin", "name": "Administrateur"},
-            "user1": {"password": _hash("user123"),  "role": "user",  "name": "Utilisateur 1"},
+            "admin": {"password": _hash("admin123"), "role": "admin", "name": "Administrator"},
+            "user1": {"password": _hash("user123"),  "role": "user",  "name": "User 1"},
         }
         USERS_FILE.parent.mkdir(parents=True, exist_ok=True)
         USERS_FILE.write_text(json.dumps(users, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -106,7 +106,7 @@ def api_login():
     users = _load_users()
     user = users.get(username)
     if not user or user["password"] != _hash(password):
-        return jsonify({"error": "Identifiants incorrects"}), 401
+        return jsonify({"error": "Invalid username or password"}), 401
     session["username"] = username
     session["role"] = user["role"]
     session["name"] = user["name"]
@@ -139,7 +139,7 @@ def api_decide():
     data = request.get_json(silent=True) or {}
     input_text = (data.get("input") or "").strip()
     if not input_text:
-        return jsonify({"error": "Champ 'input' requis"}), 400
+        return jsonify({"error": "Field 'input' is required"}), 400
     try:
         dp = get_decision(input_text, quiet=True)
         rr = route(dp)
@@ -224,27 +224,70 @@ def api_feedback():
     data       = request.get_json(silent=True) or {}
     row_index  = data.get("index")
     override   = bool(data.get("override", False))
-    human_dec  = data.get("human_decision", "")
-    outcome    = data.get("outcome", "")
+    human_dec  = data.get("human_decision", "") or ""
+    outcome    = data.get("outcome", "") or ""
+
+    # BUG FIX 1: JSON may deliver index as float (e.g. 0.0) — always cast to int
     if row_index is None:
-        return jsonify({"error": "Index requis"}), 400
+        return jsonify({"error": "Index is required"}), 400
+    try:
+        row_index = int(row_index)
+    except (TypeError, ValueError):
+        return jsonify({"error": "Index must be an integer"}), 400
+
     if not config.DECISION_LOG_PATH.exists():
-        return jsonify({"error": "Aucune décision enregistrée"}), 404
+        return jsonify({"error": "No decisions logged yet"}), 404
+
     with open(config.DECISION_LOG_PATH, newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
+
     if row_index < 0 or row_index >= len(rows):
-        return jsonify({"error": "Index invalide"}), 400
-    rows[row_index]["human_override"] = "YES" if override else "NO"
-    rows[row_index]["outcome"] = outcome or ("Validé" if not override else human_dec[:200])
+        return jsonify({"error": f"Invalid index {row_index} (log has {len(rows)} entries)"}), 400
+
+    row = rows[row_index]
+    row["human_override"] = "YES" if override else "NO"
+    row["outcome"] = outcome or ("Validated by human" if not override else human_dec[:200])
+
+    # Write updated CSV
     with open(config.DECISION_LOG_PATH, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         writer.writeheader()
         writer.writerows(rows)
-    return jsonify({"success": True, "override": override})
+
+    # BUG FIX 2: persist to feedback_log.json (learning loop — same as CLI)
+    feedback_log = config.MEMORY_DIR / "feedback_log.json"
+    _append_json_entry(feedback_log, {
+        "timestamp":      datetime.now(timezone.utc).isoformat(),
+        "decision_index": row_index,
+        "nao_decision":   row.get("decision", ""),
+        "human_decision": human_dec,
+        "overridden":     override,
+        "routing":        row.get("routing", ""),
+        "confidence":     row.get("confidence", ""),
+        "outcome":        row["outcome"],
+        "reviewed_by":    session.get("username", "unknown"),
+    })
+
+    # BUG FIX 3: mark matching pending_review.json entry as REVIEWED
+    pending_path = config.MEMORY_DIR / "pending_review.json"
+    if pending_path.exists():
+        try:
+            pending = json.loads(pending_path.read_text(encoding="utf-8"))
+            for entry in pending:
+                if entry.get("status") == "PENDING" and entry.get("input", "")[:100] == row.get("input", "")[:100]:
+                    entry["status"] = "REVIEWED"
+                    entry["reviewed_by"] = session.get("username", "unknown")
+                    entry["reviewed_at"] = datetime.now(timezone.utc).isoformat()
+                    break
+            pending_path.write_text(json.dumps(pending, indent=2, ensure_ascii=False), encoding="utf-8")
+        except Exception:
+            pass  # non-blocking — do not fail the feedback write
+
+    return jsonify({"success": True, "override": override, "outcome": row["outcome"]})
 
 
 # ══════════════════════════════════════════════════════════════
-# ADMIN API — Gestion des utilisateurs
+# ADMIN API — User Management
 # ══════════════════════════════════════════════════════════════
 
 @app.route("/api/admin/users")
@@ -265,10 +308,10 @@ def api_create_user():
     name     = data.get("name", username)
     role     = data.get("role", "user")
     if not username or not password:
-        return jsonify({"error": "username et password requis"}), 400
+        return jsonify({"error": "username and password are required"}), 400
     users = _load_users()
     if username in users:
-        return jsonify({"error": "Utilisateur déjà existant"}), 409
+        return jsonify({"error": "Username already exists"}), 409
     users[username] = {"password": _hash(password), "role": role, "name": name}
     _save_users(users)
     return jsonify({"success": True, "username": username})
@@ -277,10 +320,10 @@ def api_create_user():
 @admin_required
 def api_delete_user(username):
     if username == session["username"]:
-        return jsonify({"error": "Impossible de supprimer son propre compte"}), 400
+        return jsonify({"error": "Cannot delete your own account"}), 400
     users = _load_users()
     if username not in users:
-        return jsonify({"error": "Utilisateur non trouvé"}), 404
+        return jsonify({"error": "User not found"}), 404
     del users[username]
     _save_users(users)
     return jsonify({"success": True})
@@ -291,10 +334,10 @@ def api_change_password(username):
     data     = request.get_json(silent=True) or {}
     password = data.get("password", "")
     if not password:
-        return jsonify({"error": "Mot de passe requis"}), 400
+        return jsonify({"error": "Password is required"}), 400
     users = _load_users()
     if username not in users:
-        return jsonify({"error": "Utilisateur non trouvé"}), 404
+        return jsonify({"error": "User not found"}), 404
     users[username]["password"] = _hash(password)
     _save_users(users)
     return jsonify({"success": True})
@@ -310,6 +353,19 @@ def _exec_silent(rr, input_text):
     with contextlib.redirect_stdout(buf):
         result = execute(rr, input_text)
     return result
+
+
+def _append_json_entry(path: Path, entry: dict):
+    """Append one entry to a JSON array file (creates file if missing)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    data = []
+    if path.exists():
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            data = []
+    data.append(entry)
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
 if __name__ == "__main__":

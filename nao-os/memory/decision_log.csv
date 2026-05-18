@@ -80,3 +80,31 @@ timestamp,input,decision,reasoning,confidence,risk_level,routing,execution_statu
 2. Risk level assessed: MEDIUM.
 3. Business rules applied from axioms.md.
 4. Confidence: 0.79 — Human validation recommended.",0.79,MEDIUM,REVIEW,PENDING_REVIEW,NO,
+2026-05-18T09:39:25.631066,"""Should we sign the contract for $15,000?""","Proceed with signing after legal review of key clauses (liability, payment terms, termination conditions).","1. Decision type identified: Contract Signing.
+2. Risk level assessed: MEDIUM.
+3. Business rules applied from axioms.md.
+4. Confidence: 0.76 — Human validation recommended.",0.76,MEDIUM,REVIEW,PENDING_REVIEW,NO,
+2026-05-18T10:19:12.497647,"""Should we sign the contract for $15,000?""","Proceed with signing after legal review of key clauses (liability, payment terms, termination conditions).","1. Decision type identified: Contract Signing.
+2. Risk level assessed: MEDIUM.
+3. Business rules applied from axioms.md.
+4. Confidence: 0.76 — Human validation recommended.",0.76,MEDIUM,REVIEW,PENDING_REVIEW,NO,
+2026-05-18T10:19:23.598951,python run.py --interactive,"Analyze the impact, validate with the direct manager, document the decision, then proceed.","1. Decision type identified: Operational Decision.
+2. Risk level assessed: LOW.
+3. Business rules applied from axioms.md.
+4. Confidence: 0.82 — Human validation recommended.",0.82,LOW,REVIEW,PENDING_REVIEW,NO,
+2026-05-18T10:19:38.937209,interactive,"Analyze the impact, validate with the direct manager, document the decision, then proceed.","1. Decision type identified: Operational Decision.
+2. Risk level assessed: LOW.
+3. Business rules applied from axioms.md.
+4. Confidence: 0.82 — Human validation recommended.",0.82,LOW,REVIEW,PENDING_REVIEW,NO,
+2026-05-18T10:19:50.563489,cls,"Analyze the impact, validate with the direct manager, document the decision, then proceed.","1. Decision type identified: Operational Decision.
+2. Risk level assessed: LOW.
+3. Business rules applied from axioms.md.
+4. Confidence: 0.82 — Human validation recommended.",0.82,LOW,REVIEW,PENDING_REVIEW,NO,
+2026-05-18T10:19:58.033657,weekly,"Analyze the impact, validate with the direct manager, document the decision, then proceed.","1. Decision type identified: Operational Decision.
+2. Risk level assessed: LOW.
+3. Business rules applied from axioms.md.
+4. Confidence: 0.82 — Human validation recommended.",0.82,LOW,REVIEW,PENDING_REVIEW,NO,
+2026-05-18T10:21:01.463821,kill this ad,"Analyze the impact, validate with the direct manager, document the decision, then proceed.","1. Decision type identified: Operational Decision.
+2. Risk level assessed: LOW.
+3. Business rules applied from axioms.md.
+4. Confidence: 0.82 — Human validation recommended.",0.82,LOW,REVIEW,PENDING_REVIEW,NO,

@@ -31,10 +31,10 @@ sys.path.insert(0, str(ROOT))
 
 import config
 from core.nao_clone       import get_decision
-from core.decision_router import route
+from core.decision_router import route, preflight_check
 from core.execution_layer import execute
 from memory.memory        import log_decision, load_state, update_state_after_run
-from quality.quality_gate import generate_report
+from quality.quality_gate import generate_report, weekly_quality_gate
 
 
 # ── ANSI Colors ──────────────────────────────────────────────────────────────
@@ -71,15 +71,38 @@ def _banner():
 
 
 # ── Pipeline ──────────────────────────────────────────────────────────────────
-def run_pipeline(input_text: str, verbose: bool = True, quiet: bool = False) -> dict:
+def run_pipeline(input_text: str, verbose: bool = True, quiet: bool = False,
+                 metrics: dict = None) -> dict:
     """Execute the full NAO-OS pipeline for a given input."""
+    metrics = metrics or {}
 
     if verbose:
         print(f"\n{SEP}")
         print(f"  {C.BLUE}INPUT{C.RESET}  {input_text}")
         print(SEP)
 
-    # Step 1 — AI Decision
+    # Step 0 -- Pre-Flight Hard Stops (deterministic, before AI)
+    if not quiet:
+        print(f"\n  {C.CYAN}[0/4] Pre-flight check...{C.RESET}")
+    preflight = preflight_check(input_text, metrics)
+    if preflight:
+        action = preflight.get("preflight_action", "HARD_STOP")
+        color  = ROUTE_COLOR.get(preflight["route"], C.RED)
+        if not quiet:
+            print(f"       {C.RED}HARD STOP{C.RESET} [{action}] {preflight['reason'][:70]}")
+        # Skip AI -- log and return immediately
+        execution_result = {"status": f"PREFLIGHT_{action}", "action_taken": preflight["reason"], "notes": []}
+        log_decision(input_text, preflight["payload"], preflight, execution_result)
+        update_state_after_run(preflight["route"], execution_result["status"])
+        if verbose:
+            print(f"\n{SEP}")
+            print(f"  RESULT  {color}{C.BOLD}{preflight['route']}{C.RESET}   "
+                  f"Action: {C.BOLD}{action}{C.RESET}   Status: PREFLIGHT")
+            print(SEP + "\n")
+        return {"input": input_text, "decision": preflight["payload"],
+                "routing": preflight, "execution": execution_result, "preflight": True}
+
+    # Step 1 -- AI Decision
     if not quiet:
         print(f"\n  {C.CYAN}[1/4] NAO is thinking...{C.RESET}")
     decision_payload = get_decision(input_text, quiet=quiet)
@@ -92,10 +115,10 @@ def run_pipeline(input_text: str, verbose: bool = True, quiet: bool = False) -> 
         print(f"       Decision    {C.WHITE}{decision[:72]}{C.RESET}")
         print(f"       Confidence  {C.BOLD}{confidence:.2f}{C.RESET}   Risk: {risk}")
 
-    # Step 2 — Route
+    # Step 2 -- Route (Tier-1 / Tier-2 / Tier-3)
     if not quiet:
-        print(f"\n  {C.CYAN}[2/4] Routing...{C.RESET}")
-    routing_result = route(decision_payload)
+        print(f"\n  {C.CYAN}[2/4] Routing (tiered)...{C.RESET}")
+    routing_result = route(decision_payload, metrics=metrics)
     route_label    = routing_result["route"]
     color          = ROUTE_COLOR.get(route_label, C.RESET)
 
@@ -103,7 +126,7 @@ def run_pipeline(input_text: str, verbose: bool = True, quiet: bool = False) -> 
         print(f"       Route   {color}{C.BOLD}{route_label}{C.RESET}")
         print(f"       Reason  {C.GRAY}{routing_result['reason']}{C.RESET}")
 
-    # Step 3 — Execute
+    # Step 3 -- Execute
     if not quiet:
         print(f"\n  {C.CYAN}[3/4] Executing...{C.RESET}")
     execution_result = _execute_quiet(routing_result, input_text, quiet)
@@ -113,7 +136,7 @@ def run_pipeline(input_text: str, verbose: bool = True, quiet: bool = False) -> 
         for note in execution_result.get("notes", []):
             print(f"       {C.GRAY}{note}{C.RESET}")
 
-    # Step 4 — Memory
+    # Step 4 -- Memory
     if not quiet:
         print(f"\n  {C.CYAN}[4/4] Saving to memory...{C.RESET}")
     log_decision(input_text, decision_payload, routing_result, execution_result)
@@ -357,11 +380,16 @@ Examples:
     parser.add_argument("--interactive", action="store_true", help="Interactive REPL mode")
     parser.add_argument("--feedback",    action="store_true", help="Record human feedback")
     parser.add_argument("--json",        action="store_true", help="Output as JSON")
+    parser.add_argument("--weekly",      action="store_true", help="Run weekly quality gate (force)")
 
     args = parser.parse_args()
 
     if args.report:
         generate_report()
+        return
+
+    if args.weekly:
+        weekly_quality_gate(force=True)
         return
 
     if args.state:
