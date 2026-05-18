@@ -108,3 +108,15 @@ timestamp,input,decision,reasoning,confidence,risk_level,routing,execution_statu
 2. Risk level assessed: LOW.
 3. Business rules applied from axioms.md.
 4. Confidence: 0.82 — Human validation recommended.",0.82,LOW,REVIEW,PENDING_REVIEW,NO,
+2026-05-18T11:46:54.333691,recruter anciern candidature,Valider le profil avec le manager. Lancer l'offre et planifier 2 entretiens techniques + 1 RH avant décision finale.,"1. Type de décision identifié : Recrutement.
+2. Niveau de risque évalué : MEDIUM.
+3. Règles métier appliquées depuis axioms.md.
+4. Confiance calculée : 0.79 — Validation humaine recommandée.",0.79,MEDIUM,REVIEW,PENDING_REVIEW,YES,Corrigé par utilisateur
+2026-05-18T11:49:22.432825,Should we sign a contract with a new supplier for $500 CAD per month?,"Évaluer les performances sur les 3 derniers mois, comparer 3 offres concurrentes, puis décider du renouvellement.","1. Type de décision identifié : Gestion fournisseur.
+2. Niveau de risque évalué : MEDIUM.
+3. Règles métier appliquées depuis axioms.md.
+4. Confiance calculée : 0.74 — Validation humaine recommandée.",0.74,MEDIUM,REVIEW,PENDING_REVIEW,NO,Validé
+2026-05-18T11:51:01.607941,"Should we sign a contract with a new supplier for $15,000 CAD per month? The CPA is 6.2 CAD, and the legal department has raised a minor HR warning.","Évaluer les performances sur les 3 derniers mois, comparer 3 offres concurrentes, puis décider du renouvellement.","1. Type de décision identifié : Gestion fournisseur.
+2. Niveau de risque évalué : MEDIUM.
+3. Règles métier appliquées depuis axioms.md.
+4. Confiance calculée : 0.74 — Validation humaine recommandée.",0.74,MEDIUM,REVIEW,PENDING_REVIEW,NO,

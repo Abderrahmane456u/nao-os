@@ -194,17 +194,23 @@ def _smart_local_decision(input_text: str, quiet: bool = False) -> dict:
 
 
 # ── LIVE MODE (Gemini) ────────────────────────────────────────────────────────
-def _live_decision(input_text: str) -> dict:
+def _live_decision(input_text: str, context: dict = None) -> dict:
     try:
         from google import genai
         from google.genai import types
     except ImportError:
         raise ImportError("Run: pip install google-genai")
 
+    # Inject agent context into the prompt if available
+    enriched_input = input_text
+    if context:
+        from core.agent_coordinator import format_context_for_prompt
+        enriched_input = input_text + format_context_for_prompt(context)
+
     client = genai.Client(api_key=config.GEMINI_API_KEY)
     response = client.models.generate_content(
         model=config.GEMINI_MODEL,
-        contents=input_text,
+        contents=enriched_input,
         config=types.GenerateContentConfig(
             system_instruction=_load_system_prompt(),
             temperature=0.3,
@@ -215,7 +221,16 @@ def _live_decision(input_text: str) -> dict:
 
 
 # ── PUBLIC API ────────────────────────────────────────────────────────────────
-def get_decision(input_text: str, quiet: bool = False) -> dict:
+def get_decision(input_text: str, quiet: bool = False, context: dict = None) -> dict:
+    """
+    Main brain entry point.
+
+    Args:
+        input_text : the user's decision question
+        quiet      : suppress print output
+        context    : enriched context dict from agent_coordinator.enrich_context()
+                     Agent findings are injected into the AI prompt when provided.
+    """
     if not input_text or not input_text.strip():
         return {
             "decision":    "No input provided.",
@@ -226,17 +241,24 @@ def get_decision(input_text: str, quiet: bool = False) -> dict:
             "flags":       ["EMPTY_INPUT"],
         }
 
-    # LIVE: Gemini API
+    # LIVE: Gemini API (agent context injected into prompt)
     if not config.USE_STUB_AI:
         try:
-            return _live_decision(input_text)
+            return _live_decision(input_text, context=context)
         except Exception as e:
             if not quiet:
                 print(f"  [Gemini ERROR] {str(e)[:120]}")
                 print("  Switching to local engine.")
 
     # LOCAL: smart rule-based engine
-    return _smart_local_decision(input_text, quiet=quiet)
+    # Merge agent flags + apply confidence adjustment from agents
+    result = _smart_local_decision(input_text, quiet=quiet)
+    if context:
+        merged_flags = list(set(result.get("flags", []) + context.get("merged_flags", [])))
+        result["flags"] = merged_flags
+        adj = context.get("total_conf_adjustment", 0.0)
+        result["confidence"] = round(max(0.0, min(1.0, result["confidence"] + adj)), 4)
+    return result
 
 
 if __name__ == "__main__":

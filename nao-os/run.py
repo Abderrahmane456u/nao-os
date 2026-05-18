@@ -30,11 +30,12 @@ ROOT = Path(__file__).parent
 sys.path.insert(0, str(ROOT))
 
 import config
-from core.nao_clone       import get_decision
-from core.decision_router import route, preflight_check
-from core.execution_layer import execute
-from memory.memory        import log_decision, load_state, update_state_after_run
-from quality.quality_gate import generate_report, weekly_quality_gate
+from core.nao_clone          import get_decision
+from core.decision_router    import route, preflight_check
+from core.execution_layer    import execute
+from core.agent_coordinator  import enrich_context
+from memory.memory           import log_decision, load_state, update_state_after_run
+from quality.quality_gate    import generate_report, weekly_quality_gate
 
 
 # ── ANSI Colors ──────────────────────────────────────────────────────────────
@@ -102,10 +103,20 @@ def run_pipeline(input_text: str, verbose: bool = True, quiet: bool = False,
         return {"input": input_text, "decision": preflight["payload"],
                 "routing": preflight, "execution": execution_result, "preflight": True}
 
-    # Step 1 -- AI Decision
+    # Step 0.5 -- Agent enrichment (runs AFTER preflight, BEFORE brain)
+    if not quiet:
+        print(f"\n  {C.CYAN}[0.5/4] Agents collecting context...{C.RESET}")
+    agent_context = enrich_context(input_text, metrics)
+    if not quiet and agent_context.get("merged_flags"):
+        print(f"       Agent flags  {C.YELLOW}{agent_context['merged_flags']}{C.RESET}")
+        adj = agent_context.get("total_conf_adjustment", 0)
+        sign = "+" if adj >= 0 else ""
+        print(f"       Conf adjust  {C.GRAY}{sign}{adj:.2f}{C.RESET}")
+
+    # Step 1 -- AI Decision (brain receives enriched context)
     if not quiet:
         print(f"\n  {C.CYAN}[1/4] NAO is thinking...{C.RESET}")
-    decision_payload = get_decision(input_text, quiet=quiet)
+    decision_payload = get_decision(input_text, quiet=quiet, context=agent_context)
 
     confidence = decision_payload.get("confidence", 0)
     risk       = decision_payload.get("risk_level", "?")

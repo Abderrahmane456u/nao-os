@@ -1,9 +1,9 @@
 {
-  "last_run": "2026-05-18T10:21:01.464848",
-  "total_decisions": 38,
+  "last_run": "2026-05-18T11:51:01.611536",
+  "total_decisions": 41,
   "routing_counts": {
     "AUTO": 1,
-    "REVIEW": 37,
+    "REVIEW": 40,
     "ESCALATE": 0
   },
   "pending_reviews": 0
