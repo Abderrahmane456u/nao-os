@@ -208,6 +208,18 @@ def api_metrics():
     return jsonify({"metrics": metrics, "patterns": patterns})
 
 
+@app.route("/api/smart_router/scores")
+@login_required
+def api_smart_router_scores():
+    scores_path = config.MEMORY_DIR / "performance_scores.json"
+    if not scores_path.exists():
+        return jsonify({})
+    try:
+        data = json.loads(scores_path.read_text(encoding="utf-8"))
+        return jsonify(data)
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
 @app.route("/api/state")
 @login_required
 def api_state():

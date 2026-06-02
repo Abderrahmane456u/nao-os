@@ -63,3 +63,7 @@ ENABLE_NOTION    = bool(NOTION_TOKEN and NOTION_DATABASE_ID)
 ENABLE_TELEGRAM  = bool(TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID)
 ENABLE_OPENCLAW  = bool(OPENCLAW_API_URL)
 USE_STUB_AI      = not bool(GEMINI_API_KEY)
+
+ENVEE_AGENTS_URL = os.getenv("ENVEE_AGENTS_URL", "http://localhost:8000")
+ENABLE_ENVEE     = bool(os.getenv("ENABLE_ENVEE", "True").lower() in ("true", "1", "yes"))
+

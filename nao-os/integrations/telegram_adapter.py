@@ -74,3 +74,23 @@ def send_escalation_alert(decision: str, confidence: float, reason: str) -> bool
         f"⛔ Pipeline halted. Human action required."
     )
     return send_alert(msg)
+
+def simulate_webhook_callback(task_name: str, provider: str, action: str):
+    """
+    Mock function to simulate receiving a Telegram inline button callback.
+    In production, this would be a Flask/FastAPI endpoint.
+    """
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).parent.parent))
+    from core.smart_email_router import log_outcome
+    
+    success = (action.lower() == 'approve')
+    print(f'  [Telegram Webhook] Received callback: {action} for {task_name}')
+    log_outcome(task_name, provider, success, user_action=action)
+
+if __name__ == '__main__':
+    # Test the webhook logic
+    simulate_webhook_callback('email_classification', 'openai', 'Approve')
+    simulate_webhook_callback('email_extraction', 'anthropic', 'Skip')
+

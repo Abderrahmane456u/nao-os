@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>NAO-OS Dashboard</title>
+<link rel="icon" type="image/png" href="logo.png"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="style.css"/>
 </head>
@@ -11,7 +12,7 @@
 <!-- SIDEBAR -->
 <nav class="sidebar">
   <div class="sidebar-logo">
-    <div class="logo-icon">N</div>
+    <img src="logo.png" class="logo-img" alt="NAO-OS Logo"/>
     <div><div class="logo-name">NAO-OS</div><div class="logo-sub">Decision System</div></div>
   </div>
   <div class="nav-section">
@@ -81,6 +82,10 @@
         <div class="card-header" style="margin-top:16px;margin-bottom:12px"><div class="card-title">État Système</div></div>
         <div id="state-list"><div class="loading">Chargement...</div></div>
       </div>
+    </div>
+    <div class="card" style="margin-bottom: 20px">
+      <div class="card-header"><div class="card-title">🧠 Smart Router Intelligence (AI Scores)</div></div>
+      <div id="ai-scores-container"><div class="loading">Chargement...</div></div>
     </div>
     <div class="card">
       <div class="card-header"><div class="card-title">Décisions Récentes</div></div>

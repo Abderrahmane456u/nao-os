@@ -1,0 +1,17 @@
+{
+  "email_classification": {
+    "openai": 0.82,
+    "anthropic": 0.85,
+    "deepseek": 0.75
+  },
+  "email_extraction": {
+    "openai": 0.9,
+    "anthropic": 0.75,
+    "deepseek": 0.85
+  },
+  "email_decision": {
+    "openai": 0.85,
+    "anthropic": 0.9,
+    "deepseek": 0.7
+  }
+}

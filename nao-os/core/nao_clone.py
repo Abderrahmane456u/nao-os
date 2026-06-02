@@ -135,6 +135,21 @@ def _smart_local_decision(input_text: str, quiet: bool = False) -> dict:
          "Urgent Decision",
          "Identify the minimum necessary action now, execute it, then escalate for the complete strategy.",
          "MEDIUM", 0.72),
+
+        (["script", "viral", "creative brief", "content brief", "heygen", "arcads", "klaviyo"],
+         "Marketing Brief / Content Creation",
+         "Approve the execution of the viral script or creator brief generator for Envee brand.",
+         "LOW", 0.88),
+
+        (["finance", "economic", "burn rate", "margin", "contribution margin", "revenue"],
+         "Financial Snapshot",
+         "Approve the execution of the Envee-Agents Financial Brain snapshot analysis.",
+         "LOW", 0.87),
+
+        (["logistics", "fulfillment", "shipping", "supplier", "dropshipping", "sync order"],
+         "Logistics Audit",
+         "Approve the Envee logistics sync and supplier status review.",
+         "LOW", 0.86),
     ]
 
     # ── Match rule ────────────────────────────────────────────────────────────

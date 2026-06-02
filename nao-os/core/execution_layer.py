@@ -55,6 +55,7 @@ def _execute_auto(payload: dict, input_text: str, ts: str) -> dict:
     notes = []
     notes += _try_notion(payload, ts)
     notes += _try_openclaw(payload, ts)
+    notes += _try_envee(payload, input_text, ts)
 
     return _build_status("EXECUTED", f"AUTO execution completed: {decision[:60]}", ts, notes)
 
@@ -135,6 +136,20 @@ def _try_openclaw(payload: dict, ts: str) -> list:
         return ["[OpenClaw] ✅ Sent"]
     except Exception as e:
         return [f"[OpenClaw] ⚠️ Failed: {e}"]
+
+
+def _try_envee(payload: dict, input_text: str, ts: str) -> list:
+    if not config.ENABLE_ENVEE:
+        return ["[Envee-Agents] SKIPPED — not enabled"]
+    try:
+        from integrations.envee_adapter import trigger_decision_action
+        result = trigger_decision_action(payload, input_text, ts)
+        if result:
+            return [f"[Envee-Agents] ✅ Action triggered: {result}"]
+        return ["[Envee-Agents] ℹ️ No matching action triggered"]
+    except Exception as e:
+        return [f"[Envee-Agents] ⚠️ Failed: {e}"]
+
 
 
 # ── Utilities ─────────────────────────────────────────────────────────────────

@@ -1,6 +1,6 @@
 timestamp,input,decision,reasoning,confidence,risk_level,routing,execution_status,human_override,outcome
-2026-05-13T13:00:50.652306,"Should we approve the onboarding of client Dupont SA, a new customer requesting a 12-month contract worth 15000 euros?","[STUB] Analysed: 'Should we approve the onboarding of client Dupont SA, a new ...' — Recommend proceeding with standard protocol.",1. Input received and parsed. 2. No blocking flags detected in stub mode. 3. Confidence set to testing default.,0.82,LOW,REVIEW,PENDING_REVIEW,NO,
-2026-05-13T13:02:13.370488,Doit-on approuver le contrat du client Dupont SA ?,[STUB] Analysed: 'Doit-on approuver le contrat du client Dupont SA ?...' — Recommend proceeding with standard protocol.,1. Input received and parsed. 2. No blocking flags detected in stub mode. 3. Confidence set to testing default.,0.82,LOW,REVIEW,PENDING_REVIEW,NO,
+2026-05-13T13:00:50.652306,"Should we approve the onboarding of client Dupont SA, a new customer requesting a 12-month contract worth 15000 euros?","[STUB] Analysed: 'Should we approve the onboarding of client Dupont SA, a new ...' — Recommend proceeding with standard protocol.",1. Input received and parsed. 2. No blocking flags detected in stub mode. 3. Confidence set to testing default.,0.82,LOW,REVIEW,PENDING_REVIEW,NO,Validated by human
+2026-05-13T13:02:13.370488,Doit-on approuver le contrat du client Dupont SA ?,[STUB] Analysed: 'Doit-on approuver le contrat du client Dupont SA ?...' — Recommend proceeding with standard protocol.,1. Input received and parsed. 2. No blocking flags detected in stub mode. 3. Confidence set to testing default.,0.82,LOW,REVIEW,PENDING_REVIEW,YES,oui
 2026-05-13T13:02:32.725030,hssh,[STUB] Analysed: 'hssh...' — Recommend proceeding with standard protocol.,1. Input received and parsed. 2. No blocking flags detected in stub mode. 3. Confidence set to testing default.,0.82,LOW,REVIEW,PENDING_REVIEW,NO,
 2026-05-13T13:02:46.239704,$env:PYTHONUTF8=1; python run.py --report,[STUB] Analysed: '$env:PYTHONUTF8=1; python run.py --report...' — Recommend proceeding with standard protocol.,1. Input received and parsed. 2. No blocking flags detected in stub mode. 3. Confidence set to testing default.,0.82,LOW,REVIEW,PENDING_REVIEW,NO,
 2026-05-13T13:07:58.507857,Doit-on renouveler le contrat fournisseur Z pour 50 000 euros ?,[STUB] Analysed: 'Doit-on renouveler le contrat fournisseur Z pour 50 000 euro...' — Recommend proceeding with standard protocol.,1. Input received and parsed. 2. No blocking flags detected in stub mode. 3. Confidence set to testing default.,0.82,LOW,REVIEW,PENDING_REVIEW,NO,
@@ -120,3 +120,43 @@ timestamp,input,decision,reasoning,confidence,risk_level,routing,execution_statu
 2. Niveau de risque évalué : MEDIUM.
 3. Règles métier appliquées depuis axioms.md.
 4. Confiance calculée : 0.74 — Validation humaine recommandée.",0.74,MEDIUM,REVIEW,PENDING_REVIEW,NO,
+2026-05-26T11:00:15.689948,Generate a viral script for the Lipstick Panty product,"Analyze the impact, validate with the direct manager, document the decision, then proceed.","1. Decision type identified: Operational Decision.
+2. Risk level assessed: LOW.
+3. Business rules applied from axioms.md.
+4. Confidence: 0.82 — Human validation recommended.",0.82,LOW,REVIEW,PENDING_REVIEW,NO,
+2026-05-26T11:00:50.916496,Renew our Klaviyo marketing account,Renew subject to KPI audit of past performance. Renegotiate terms if performance is below 80%.,"1. Decision type identified: Contract Renewal.
+2. Risk level assessed: LOW.
+3. Business rules applied from axioms.md.
+4. Confidence: 0.85 — Automatic execution possible.",0.85,LOW,AUTO,EXECUTED,NO,
+2026-05-26T11:02:27.306529,Renew our Klaviyo marketing account,Renew subject to KPI audit of past performance. Renegotiate terms if performance is below 80%.,"1. Decision type identified: Contract Renewal.
+2. Risk level assessed: LOW.
+3. Business rules applied from axioms.md.
+4. Confidence: 0.85 — Automatic execution possible.",0.85,LOW,AUTO,EXECUTED,NO,
+2026-05-26T12:31:53.511234,Renew our Klaviyo marketing account,Renew subject to KPI audit of past performance. Renegotiate terms if performance is below 80%.,"1. Decision type identified: Contract Renewal.
+2. Risk level assessed: LOW.
+3. Business rules applied from axioms.md.
+4. Confidence: 0.85 — Automatic execution possible.",0.85,LOW,AUTO,EXECUTED,YES,Corrigé par utilisateur
+2026-05-26T12:36:57.911749,Generate a viral script for our Lipstick Panty in Nude Blush,"Analyze the impact, validate with the direct manager, document the decision, then proceed.","1. Decision type identified: Operational Decision.
+2. Risk level assessed: LOW.
+3. Business rules applied from axioms.md.
+4. Confidence: 0.82 — Human validation recommended.",0.82,LOW,REVIEW,PENDING_REVIEW,NO,
+2026-05-26T12:37:44.592499,Generate a viral script for our Lipstick Panty in Nude Blush,Approve the execution of the viral script or creator brief generator for Envee brand.,"1. Decision type identified: Marketing Brief / Content Creation.
+2. Risk level assessed: LOW.
+3. Business rules applied from axioms.md.
+4. Confidence: 0.88 — Automatic execution possible.",0.93,LOW,AUTO,EXECUTED,NO,
+2026-06-01T13:40:19.180480,Signer contrat 15 000€ ?,"Proceed with signing after legal review of key clauses (liability, payment terms, termination conditions).","1. Decision type identified: Contract Signing.
+2. Risk level assessed: MEDIUM (Amount: $15,000).
+3. Business rules applied from axioms.md.
+4. Confidence: 0.76 — Human validation recommended.",0.76,MEDIUM,REVIEW,PENDING_REVIEW,NO,Validé
+2026-06-01T13:45:30.140805,Recruter ce candidat ?,Validate profile with hiring manager. Schedule 2 technical interviews + 1 HR interview before final decision.,"1. Decision type identified: Recruitment.
+2. Risk level assessed: MEDIUM.
+3. Business rules applied from axioms.md.
+4. Confidence: 0.79 — Human validation recommended.",0.79,MEDIUM,REVIEW,PENDING_REVIEW,YES,Corrigé par utilisateur
+2026-06-01T13:48:20.499965,Recruter ce candidat ?,Validate profile with hiring manager. Schedule 2 technical interviews + 1 HR interview before final decision.,"1. Decision type identified: Recruitment.
+2. Risk level assessed: MEDIUM.
+3. Business rules applied from axioms.md.
+4. Confidence: 0.79 — Human validation recommended.",0.69,MEDIUM,REVIEW,PENDING_REVIEW,NO,
+2026-06-02T12:58:58.387001,Signer contrat 15 000€ ?,"Proceed with signing after legal review of key clauses (liability, payment terms, termination conditions).","1. Decision type identified: Contract Signing.
+2. Risk level assessed: MEDIUM (Amount: $15,000).
+3. Business rules applied from axioms.md.
+4. Confidence: 0.76 — Human validation recommended.",0.76,MEDIUM,REVIEW,PENDING_REVIEW,NO,Validé

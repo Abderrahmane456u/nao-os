@@ -1,0 +1,3 @@
+{"timestamp": "2026-06-02T12:00:00", "event": "init", "message": "Performance log initialized."}
+{"timestamp": "2026-06-02T12:35:40.409602", "task": "email_classification", "provider": "openai", "user_action": "Approve", "success": true}
+{"timestamp": "2026-06-02T12:35:40.413426", "task": "email_extraction", "provider": "anthropic", "user_action": "Skip", "success": false}

@@ -45,7 +45,7 @@ function showTab(name) {
 // LOAD ALL
 // ══════════════════════════════════════════════════════════
 async function loadAll() {
-  await Promise.all([loadState(), loadDecisions()]);
+  await Promise.all([loadState(), loadDecisions(), loadSmartRouterScores()]);
 }
 
 async function loadState() {
@@ -334,3 +334,43 @@ function showToast(msg, type='info') {
 
 // START
 init();
+
+async function loadSmartRouterScores() {
+  try {
+    const r = await fetch(`${API}/api/smart_router/scores`, {credentials:'include'});
+    const data = await r.json();
+    const container = document.getElementById('ai-scores-container');
+    if (!container) return;
+    if (Object.keys(data).length === 0) {
+        container.innerHTML = '<div class="empty">Aucun score disponible</div>';
+        return;
+    }
+    
+    let html = '<table class="data-table"><thead><tr><th>Tâche</th><th>OpenAI</th><th>Anthropic</th><th>DeepSeek</th><th>Gagnant</th></tr></thead><tbody>';
+    
+    for (const [task, scores] of Object.entries(data)) {
+        const o = scores.openai || 0;
+        const a = scores.anthropic || 0;
+        const d = scores.deepseek || 0;
+        
+        let best = 'OpenAI';
+        let maxScore = o;
+        if (a > maxScore) { best = 'Anthropic'; maxScore = a; }
+        if (d > maxScore) { best = 'DeepSeek'; maxScore = d; }
+        
+        let color = best === 'OpenAI' ? '#22c55e' : (best === 'Anthropic' ? '#3b82f6' : '#a855f7');
+        
+        html += `<tr>
+            <td style="font-weight:600; text-transform: capitalize;">${task.replace('email_', '')}</td>
+            <td style="font-family:monospace; color:${best==='OpenAI'?color:''} ">${parseFloat(o).toFixed(3)}</td>
+            <td style="font-family:monospace; color:${best==='Anthropic'?color:''} ">${parseFloat(a).toFixed(3)}</td>
+            <td style="font-family:monospace; color:${best==='DeepSeek'?color:''} ">${parseFloat(d).toFixed(3)}</td>
+            <td><span class="route-tag AUTO" style="background-color:${color}20; color:${color}">${best}</span></td>
+        </tr>`;
+    }
+    html += '</tbody></table>';
+    container.innerHTML = html;
+  } catch(e) {
+    console.error(e);
+  }
+}

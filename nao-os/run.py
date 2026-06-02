@@ -390,10 +390,20 @@ Examples:
     parser.add_argument("--state",       action="store_true", help="System state")
     parser.add_argument("--interactive", action="store_true", help="Interactive REPL mode")
     parser.add_argument("--feedback",    action="store_true", help="Record human feedback")
+    parser.add_argument("--dashboard",   action="store_true", help="Start Flask dashboard server")
     parser.add_argument("--json",        action="store_true", help="Output as JSON")
     parser.add_argument("--weekly",      action="store_true", help="Run weekly quality gate (force)")
 
     args = parser.parse_args()
+
+    if args.dashboard:
+        import subprocess
+        print(f"\n  Starting NAO-OS Dashboard Server...")
+        try:
+            subprocess.run([sys.executable, "dashboard/server.py"])
+        except KeyboardInterrupt:
+            print("\n  Dashboard server stopped.")
+        return
 
     if args.report:
         generate_report()
